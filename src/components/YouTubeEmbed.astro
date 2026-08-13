@@ -1,0 +1,240 @@
+---
+/**
+ * Click-to-load YouTube facade: the page ships a thumbnail and loads nothing
+ * from YouTube until someone hits play. Keeps the page fast and avoids setting
+ * third-party cookies on arrival (uses youtube-nocookie once playing).
+ *
+ * Listens for a `tydp:seek` event so the chapter list can jump the player.
+ * Seeking rebuilds the iframe with ?start= rather than pulling in the full
+ * IFrame API — one extra request per chapter click, no extra JS payload.
+ *
+ * When `id` is still the TODO placeholder it renders a link-out card instead,
+ * so an unfinished town page never shows a broken player.
+ */
+import Icon from './Icon.astro';
+import { hasVideo, thumbUrl, watchUrl } from '../lib/util.mjs';
+import { YOUTUBE } from '../site.config.mjs';
+
+interface Props {
+  id: string;
+  title: string;
+  class?: string;
+}
+
+const { id, title, class: className } = Astro.props;
+const live = hasVideo(id);
+---
+
+{
+  live ? (
+    <div class:list={['embed', className]} data-yt={id}>
+      <button class="embed__facade" type="button">
+        <img
+          src={thumbUrl(id)}
+          alt=""
+          width="1280"
+          height="720"
+          loading="lazy"
+          decoding="async"
+          onerror={`this.onerror=null;this.src='${thumbUrl(id, 'hqdefault')}'`}
+        />
+        <span class="embed__scrim" />
+        <span class="embed__play">
+          <Icon name="play" size="1.6em" />
+        </span>
+        <span class="embed__label">
+          Play<span class="visually-hidden">: {title}</span>
+        </span>
+      </button>
+    </div>
+  ) : (
+    <div class:list={['embed embed--todo', className]}>
+      <div class="embed__todo">
+        <Icon name="camera" size="2rem" />
+        <p class="eyebrow">Video ID not set</p>
+        <p>
+          Add the 11-character YouTube ID to this town's frontmatter and the player appears
+          here.
+        </p>
+        <a class="btn btn--ghost" href={YOUTUBE.channelUrl} rel="noopener">
+          <Icon name="youtube" size="1.1em" />
+          Watch on the channel
+        </a>
+      </div>
+    </div>
+  )
+}
+
+{
+  live && (
+    <p class="embed__out">
+      <a href={watchUrl(id)} rel="noopener">
+        Watch on YouTube <Icon name="arrow" size="0.9em" />
+      </a>
+    </p>
+  )
+}
+
+<style>
+  .embed {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: var(--bush);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+
+  .embed :global(iframe) {
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  .embed__facade {
+    all: unset;
+    cursor: pointer;
+    display: block;
+    position: absolute;
+    inset: 0;
+  }
+
+  .embed__facade img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: saturate(1.04);
+    transition: transform 0.5s ease;
+  }
+
+  .embed__scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to top,
+      rgba(30, 42, 36, 0.72) 0%,
+      rgba(30, 42, 36, 0.12) 45%,
+      rgba(30, 42, 36, 0.28) 100%
+    );
+  }
+
+  .embed__play {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 4.75rem;
+    height: 4.75rem;
+    display: grid;
+    place-items: center;
+    background: var(--dirt);
+    color: #fff;
+    border-radius: 50%;
+    padding-left: 0.2rem;
+    transition: transform 0.18s ease, background-color 0.18s ease;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  }
+
+  .embed__label {
+    position: absolute;
+    left: 1.25rem;
+    bottom: 1.1rem;
+    color: var(--sand);
+    font-weight: 600;
+    font-size: var(--step--2);
+    letter-spacing: 0.19em;
+    text-transform: uppercase;
+  }
+
+  .embed__facade:hover img {
+    transform: scale(1.03);
+  }
+
+  .embed__facade:hover .embed__play {
+    transform: scale(1.08);
+    background: var(--dirt-bright);
+  }
+
+  .embed__facade:focus-visible {
+    outline: 3px solid var(--clay);
+    outline-offset: -5px;
+  }
+
+  /* Placeholder state */
+  .embed--todo {
+    background: var(--bush-lift);
+    border: 2px dashed rgba(242, 233, 216, 0.28);
+    display: grid;
+    place-items: center;
+    box-shadow: none;
+  }
+
+  .embed__todo {
+    text-align: center;
+    color: var(--sand);
+    max-width: 30rem;
+    padding: var(--gutter);
+    display: grid;
+    justify-items: center;
+    gap: 0.6rem;
+  }
+
+  .embed__todo .eyebrow {
+    color: var(--clay);
+  }
+
+  .embed__todo p:not(.eyebrow) {
+    font-size: var(--step--1);
+    color: var(--ink-inverse-muted);
+  }
+
+  .embed__todo .btn {
+    margin-top: 0.5rem;
+  }
+
+  .embed__out {
+    margin-top: 0.85rem;
+    font-size: var(--step--2);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .embed__out a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    text-decoration: none;
+    border-bottom: 2px solid var(--dirt);
+    padding-bottom: 0.15em;
+  }
+</style>
+
+<script>
+  const PARAMS = { autoplay: '1', rel: '0', modestbranding: '1', playsinline: '1' };
+
+  document.querySelectorAll<HTMLElement>('.embed[data-yt]').forEach((wrap) => {
+    const id = wrap.dataset.yt;
+    if (!id) return;
+
+    const play = (start = 0) => {
+      const params = new URLSearchParams(PARAMS);
+      if (start > 0) params.set('start', String(start));
+
+      const iframe = document.createElement('iframe');
+      iframe.src = `https://www.youtube-nocookie.com/embed/${id}?${params}`;
+      iframe.title = 'YouTube video player';
+      iframe.allow =
+        'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      iframe.allowFullscreen = true;
+      wrap.replaceChildren(iframe);
+    };
+
+    wrap.querySelector('.embed__facade')?.addEventListener('click', () => play(0));
+
+    document.addEventListener('tydp:seek', (event) => {
+      const seconds = (event as CustomEvent<{ seconds: number }>).detail?.seconds ?? 0;
+      play(seconds);
+      wrap.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    });
+  });
+</script>

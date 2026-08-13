@@ -1,0 +1,103 @@
+---
+/**
+ * "What we visited" — the practical half of the page. This is the part that
+ * answers what someone typing "what's in <town>" into Google actually wants,
+ * so keep the notes specific: what's there, whether it's open, what it costs.
+ */
+import Icon from './Icon.astro';
+
+interface Props {
+  stops: { name: string; where?: string; note: string; url?: string }[];
+  heading?: string;
+}
+
+const { stops, heading = 'What we visited' } = Astro.props;
+---
+
+{
+  stops.length > 0 && (
+    <section class="stops" aria-labelledby="stops-heading">
+      <h2 id="stops-heading">{heading}</h2>
+      <ul class="stops__list">
+        {stops.map((stop) => (
+          <li class="stop">
+            <span class="stop__marker" aria-hidden="true">
+              <Icon name="pin" size="1.05em" />
+            </span>
+            <div>
+              <h3 class="stop__name">
+                {stop.url ? (
+                  <a href={stop.url} rel="noopener">
+                    {stop.name}
+                  </a>
+                ) : (
+                  stop.name
+                )}
+              </h3>
+              {stop.where && <p class="stop__where eyebrow">{stop.where}</p>}
+              <p class="stop__note">{stop.note}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+<style>
+  .stops h2 {
+    font-size: var(--step-2);
+    margin-bottom: 1.5rem;
+  }
+
+  .stops__list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .stop {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.9rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .stop:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .stop__marker {
+    color: var(--dirt);
+    margin-top: 0.28em;
+  }
+
+  .stop__name {
+    font-size: var(--step-1);
+    margin: 0;
+  }
+
+  .stop__name a {
+    text-decoration: none;
+    border-bottom: 2px solid var(--clay);
+  }
+
+  .stop__name a:hover {
+    border-bottom-color: var(--dirt);
+  }
+
+  .stop__where {
+    margin-top: 0.35rem;
+    color: var(--ink-muted);
+  }
+
+  .stop__note {
+    margin-top: 0.55rem;
+    font-size: var(--step--1);
+    color: var(--ink);
+  }
+</style>

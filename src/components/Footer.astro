@@ -1,0 +1,127 @@
+---
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+import Rule from './Rule.astro';
+import { PILLARS, SITE, YOUTUBE } from '../site.config.mjs';
+import { url } from '../lib/util.mjs';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container container--wide">
+    <div class="site-footer__top">
+      <div>
+        <Logo stacked />
+        <p class="site-footer__motto">{SITE.motto}</p>
+      </div>
+
+      <div class="site-footer__links">
+        <p class="eyebrow">Elsewhere</p>
+        <ul>
+          <li><a href={YOUTUBE.channelUrl} rel="noopener">YouTube channel</a></li>
+          <li><a href={url('/towns/')}>Every town so far</a></li>
+          <li><a href={url('/rss.xml')}>RSS feed</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <Rule variant="ink" seed={21} space="md" muted />
+
+    <ul class="pillars">
+      {
+        PILLARS.map((pillar) => (
+          <li>
+            <Icon name={pillar.icon as any} size="1.4em" />
+            <span>{pillar.label}</span>
+          </li>
+        ))
+      }
+    </ul>
+
+    <p class="site-footer__fine">
+      &copy; {year} {SITE.name}. Maps &copy; OpenStreetMap contributors.
+    </p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: auto;
+    background: var(--bush);
+    color: var(--sand);
+    padding-block: clamp(2.5rem, 6vw, 4rem) 1.75rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .site-footer__top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2.5rem 4rem;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  .site-footer__motto {
+    margin-top: 1rem;
+    max-width: 26rem;
+    color: var(--ink-inverse-muted);
+    font-size: var(--step--1);
+  }
+
+  .site-footer__links .eyebrow {
+    color: var(--clay);
+    margin-bottom: 0.85rem;
+  }
+
+  .site-footer__links ul {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+    font-size: var(--step--1);
+  }
+
+  .site-footer__links a {
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+  }
+
+  .site-footer__links a:hover {
+    color: var(--clay);
+    border-bottom-color: var(--clay);
+  }
+
+  .pillars {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem clamp(1.5rem, 5vw, 3.5rem);
+  }
+
+  .pillars li {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: var(--step--2);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--sand);
+  }
+
+  /* :global — the svg lives in Icon.astro, so a scoped `svg` never matches it. */
+  .pillars :global(svg) {
+    color: var(--clay);
+  }
+
+  .site-footer__fine {
+    margin-top: 2.25rem;
+    font-size: var(--step--2);
+    color: var(--ink-inverse-muted);
+  }
+</style>

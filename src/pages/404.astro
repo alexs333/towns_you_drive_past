@@ -1,0 +1,60 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { url } from '../lib/util.mjs';
+---
+
+<BaseLayout
+  title="Wrong turn"
+  description="That page isn't here."
+  noindex
+>
+  <section class="section lost">
+    <div class="container container--prose lost__inner">
+      <span class="lost__mark" aria-hidden="true"><Icon name="windmill" size="4rem" /></span>
+      <p class="eyebrow eyebrow--accent">404</p>
+      <h1>Wrong turn</h1>
+      <p class="lost__body">
+        Nothing at this address. Happens on the back roads. Try the list of towns instead.
+      </p>
+      <div class="lost__actions">
+        <a class="btn btn--primary" href={url('/towns/')}>Every town so far</a>
+        <a class="btn btn--ghost" href={url('/')}>Back to the start</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .lost {
+    padding-block: clamp(4rem, 12vw, 8rem);
+  }
+
+  .lost__inner {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: 0.9rem;
+  }
+
+  .lost__mark {
+    color: var(--leaf);
+  }
+
+  .lost h1 {
+    font-size: var(--step-4);
+  }
+
+  .lost__body {
+    max-width: 38ch;
+    color: var(--ink-muted);
+  }
+
+  .lost__actions {
+    margin-top: 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    justify-content: center;
+  }
+</style>

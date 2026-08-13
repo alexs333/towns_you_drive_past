@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://townsyoudrivepast.pages.dev/sitemap-index.xml

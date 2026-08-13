@@ -1,0 +1,112 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { NAV, YOUTUBE } from '../site.config.mjs';
+import { url } from '../lib/util.mjs';
+
+const path = Astro.url.pathname;
+const isCurrent = (href: string) => href !== '/' && path.startsWith(url(href));
+---
+
+<header class="site-header">
+  <div class="container container--wide site-header__inner">
+    <a href={url('/')} class="site-header__brand" aria-label="Towns You Drive Past — home">
+      <Logo />
+    </a>
+
+    <nav aria-label="Primary">
+      <ul class="site-nav">
+        {
+          NAV.map((item) => (
+            <li>
+              <a
+                href={item.external ? item.href : url(item.href)}
+                aria-current={!item.external && isCurrent(item.href) ? 'page' : undefined}
+                rel={item.external ? 'noopener' : undefined}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <a class="btn btn--primary site-header__cta" href={YOUTUBE.subscribeUrl} rel="noopener">
+      <Icon name="youtube" size="1.1em" />
+      Subscribe
+    </a>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    border-bottom: 1px solid var(--rule);
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(8px);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    gap: clamp(1rem, 4vw, 2.5rem);
+    min-height: 4.25rem;
+    padding-block: 0.6rem;
+  }
+
+  .site-header__brand {
+    text-decoration: none;
+    margin-right: auto;
+  }
+
+  .site-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: clamp(0.9rem, 2.5vw, 1.9rem);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .site-nav a {
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: var(--step--2);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+    padding-block: 0.4em;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+  }
+
+  .site-nav a:hover,
+  .site-nav a[aria-current='page'] {
+    border-bottom-color: var(--dirt);
+    color: var(--ink);
+  }
+
+  .site-header__cta {
+    padding: 0.6em 1.1em;
+  }
+
+  @media (max-width: 46rem) {
+    .site-header__inner {
+      flex-wrap: wrap;
+      row-gap: 0.5rem;
+    }
+    .site-header__cta {
+      order: 2;
+      margin-left: auto;
+    }
+    nav {
+      order: 3;
+      width: 100%;
+      border-top: 1px solid var(--rule);
+      padding-top: 0.5rem;
+    }
+  }
+</style>

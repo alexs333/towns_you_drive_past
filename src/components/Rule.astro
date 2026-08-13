@@ -1,0 +1,108 @@
+---
+/**
+ * The torn/rough horizontal rule from the brand sheet. Two weights:
+ *   variant="ink"  — heavier, inherits the surrounding text colour
+ *   variant="dirt" — thinner, red dirt accent
+ *
+ * Spacing is a prop, not something the caller can style. Astro scopes styles
+ * per component, so a class passed in from a parent compiles against the
+ * parent's hash and never matches this svg — that spacing would silently do
+ * nothing. `space` keeps it honest.
+ *
+ * The jitter comes from a fixed seed so the markup is byte-identical between
+ * builds (no noisy diffs), and `seed` lets adjacent rules differ.
+ */
+interface Props {
+  variant?: 'ink' | 'dirt';
+  seed?: number;
+  space?: 'none' | 'sm' | 'md' | 'lg';
+  muted?: boolean;
+  class?: string;
+}
+
+const {
+  variant = 'ink',
+  seed = 7,
+  space = 'none',
+  muted = false,
+  class: className,
+} = Astro.props;
+
+const WIDTH = 1200;
+const HEIGHT = 10;
+const STEPS = 96;
+
+// Deterministic LCG — no Math.random, so output is stable across builds.
+let state = seed * 9301 + 49297;
+const rand = () => {
+  state = (state * 9301 + 49297) % 233280;
+  return state / 233280;
+};
+
+const thickness = variant === 'dirt' ? 1.6 : 3.2;
+const mid = HEIGHT / 2;
+
+const top = Array.from({ length: STEPS + 1 }, (_, i) => {
+  const x = ((i / STEPS) * WIDTH).toFixed(1);
+  const y = (mid - thickness / 2 + (rand() - 0.5) * 1.5).toFixed(2);
+  return `${i === 0 ? 'M' : 'L'}${x} ${y}`;
+}).join('');
+
+const bottom = Array.from({ length: STEPS + 1 }, (_, i) => {
+  const x = (((STEPS - i) / STEPS) * WIDTH).toFixed(1);
+  const y = (mid + thickness / 2 + (rand() - 0.5) * 1.5).toFixed(2);
+  return `L${x} ${y}`;
+}).join('');
+
+const path = `${top}${bottom}Z`;
+---
+
+<svg
+  class:list={[
+    'rule',
+    `rule--${variant}`,
+    `rule--space-${space}`,
+    { 'rule--muted': muted },
+    className,
+  ]}
+  viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+  preserveAspectRatio="none"
+  aria-hidden="true"
+  focusable="false"
+>
+  <path d={path} />
+</svg>
+
+<style>
+  .rule {
+    width: 100%;
+    height: 6px;
+    flex: none;
+  }
+
+  /* currentColor, not var(--ink) — otherwise an ink rule inside the bush footer
+     paints bush on bush and vanishes. */
+  .rule--ink path {
+    fill: currentColor;
+  }
+
+  .rule--dirt path {
+    fill: var(--accent);
+  }
+
+  .rule--muted {
+    opacity: 0.4;
+  }
+
+  .rule--space-sm {
+    margin-block: 1.25rem;
+  }
+
+  .rule--space-md {
+    margin-block: clamp(1.75rem, 4vw, 2.75rem);
+  }
+
+  .rule--space-lg {
+    margin-block: clamp(2.5rem, 5vw, 3.75rem);
+  }
+</style>

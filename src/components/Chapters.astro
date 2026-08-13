@@ -1,0 +1,112 @@
+---
+/**
+ * Video chapters. With a live video ID these seek the in-page player (an embed
+ * view still counts, and it keeps people on the page). With the TODO
+ * placeholder they render as inert text — a chapter list is still useful
+ * reading, and a link to watch?v=TODO would just be broken.
+ */
+import { hasVideo, timeToSeconds } from '../lib/util.mjs';
+
+interface Props {
+  chapters: { time: string; label: string }[];
+  videoId: string;
+}
+
+const { chapters, videoId } = Astro.props;
+const live = hasVideo(videoId);
+const items = chapters.map((chapter) => ({
+  ...chapter,
+  seconds: timeToSeconds(chapter.time),
+}));
+---
+
+{
+  items.length > 0 && (
+    <section class="chapters" aria-labelledby="chapters-heading">
+      <h2 id="chapters-heading" class="eyebrow eyebrow--accent">In the film</h2>
+      <ol class="chapters__list">
+        {items.map((chapter) => (
+          <li>
+            {live ? (
+              <button type="button" class="chapters__item" data-seek={chapter.seconds}>
+                <span class="chapters__time">{chapter.time}</span>
+                <span class="chapters__label">{chapter.label}</span>
+              </button>
+            ) : (
+              <span class="chapters__item chapters__item--inert">
+                <span class="chapters__time">{chapter.time}</span>
+                <span class="chapters__label">{chapter.label}</span>
+              </span>
+            )}
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}
+
+<style>
+  .chapters__list {
+    list-style: none;
+    padding: 0;
+    margin: 1rem 0 0;
+    display: grid;
+    gap: 1px;
+    background: var(--rule);
+    border-block: 1px solid var(--rule);
+  }
+
+  .chapters__item {
+    all: unset;
+    cursor: pointer;
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    width: 100%;
+    padding: 0.7rem 0.25rem;
+    background: var(--bg);
+    box-sizing: border-box;
+    transition: background-color 0.14s ease, padding-left 0.14s ease;
+  }
+
+  .chapters__item:hover {
+    background: color-mix(in srgb, var(--clay) 22%, var(--bg));
+    padding-left: 0.6rem;
+  }
+
+  /* No player to seek, so don't pretend it's interactive. */
+  .chapters__item--inert,
+  .chapters__item--inert:hover {
+    cursor: default;
+    background: var(--bg);
+    padding-left: 0.25rem;
+  }
+
+  .chapters__item:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
+  .chapters__time {
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: var(--step--1);
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+    min-width: 3.2ch;
+  }
+
+  .chapters__label {
+    font-size: var(--step--1);
+    line-height: 1.4;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-seek]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const seconds = Number(button.dataset.seek ?? 0);
+      document.dispatchEvent(new CustomEvent('tydp:seek', { detail: { seconds } }));
+    });
+  });
+</script>

@@ -1,0 +1,73 @@
+---
+/**
+ * Type-only lockup of the badge. When you export the circular badge from the
+ * brand sheet, drop it in public/logo.png and swap the .logo__mark span for
+ * <img src={url('/logo.png')} alt="" width="40" height="40" />.
+ */
+import Icon from './Icon.astro';
+import { SITE } from '../site.config.mjs';
+
+interface Props {
+  stacked?: boolean;
+  class?: string;
+}
+
+const { stacked = false, class: className } = Astro.props;
+---
+
+<span class:list={['logo', { 'logo--stacked': stacked }, className]}>
+  <span class="logo__mark"><Icon name="australia" size="1.6em" /></span>
+  <span class="logo__type">
+    <span class="logo__name">{SITE.name}</span>
+    {stacked && <span class="logo__sub">Australian towns. <em>Real stories.</em></span>}
+  </span>
+</span>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .logo__mark {
+    color: var(--dirt);
+    display: grid;
+    place-items: center;
+  }
+
+  .logo__name {
+    font-family: var(--font-head);
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: var(--step-1);
+    line-height: 1;
+    letter-spacing: 0.01em;
+    display: block;
+  }
+
+  .logo--stacked .logo__name {
+    font-size: var(--step-2);
+  }
+
+  /* Inherit rather than pin a token: the stacked lockup sits in the bush footer,
+     and a parent's scoped styles can't reach into this component to correct it. */
+  .logo__sub {
+    display: block;
+    font-size: var(--step--2);
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    margin-top: 0.4em;
+    color: inherit;
+    opacity: 0.72;
+  }
+
+  .logo__sub em {
+    font-style: normal;
+    color: var(--clay);
+    opacity: 1;
+  }
+</style>

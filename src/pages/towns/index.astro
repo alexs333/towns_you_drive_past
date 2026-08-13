@@ -1,0 +1,122 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TownCard from '../../components/TownCard.astro';
+import { SITE } from '../../site.config.mjs';
+
+const towns = (await getCollection('towns', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.video.published.getTime() - a.data.video.published.getTime()
+);
+
+// Group by state so the list still reads well once it leaves Queensland.
+const byState = towns.reduce<Record<string, typeof towns>>((groups, town) => {
+  (groups[town.data.state] ??= []).push(town);
+  return groups;
+}, {});
+
+const states = Object.keys(byState).sort();
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Every town so far',
+    url: new URL('/towns/', Astro.site).href,
+    isPartOf: { '@type': 'WebSite', name: SITE.name, url: new URL('/', Astro.site).href },
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: towns.length,
+      itemListElement: towns.map((town, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: `${town.data.town}, ${town.data.state}`,
+        url: new URL(`/towns/${town.id}/`, Astro.site).href,
+      })),
+    },
+  },
+];
+---
+
+<BaseLayout
+  title="Every town so far"
+  description="Every small Australian town we've taken the turnoff for — the history, the people, and what's actually worth stopping for."
+  schema={schema}
+>
+  <header class="listing-hero section--inverse">
+    <div class="container container--wide">
+      <p class="eyebrow">
+        {towns.length} {towns.length === 1 ? 'town' : 'towns'} so far
+      </p>
+      <h1>Every town so far</h1>
+      <p class="listing-hero__sub">
+        Take the turnoff. Each one has the film, the history, and a list of what's actually
+        there.
+      </p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container container--wide">
+      {
+        towns.length === 0 ? (
+          <p class="empty">
+            No towns published yet. Add a markdown file to <code>src/content/towns/</code> and
+            it turns up here.
+          </p>
+        ) : (
+          states.map((state) => (
+            <section class="state">
+              <h2 class="state__name">{state}</h2>
+              <div class="grid">
+                {byState[state].map((town) => (
+                  <TownCard town={town} />
+                ))}
+              </div>
+            </section>
+          ))
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .listing-hero {
+    background: var(--bush);
+    color: var(--sand);
+    padding-block: clamp(2.5rem, 7vw, 4.5rem);
+  }
+
+  .listing-hero h1 {
+    margin-top: 0.6rem;
+    font-size: var(--step-4);
+  }
+
+  .listing-hero__sub {
+    margin-top: 1.1rem;
+    max-width: 46ch;
+    color: var(--ink-inverse-muted);
+    font-size: var(--step-0);
+  }
+
+  .state + .state {
+    margin-top: clamp(3rem, 7vw, 5rem);
+  }
+
+  .state__name {
+    font-size: var(--step-2);
+    padding-bottom: 0.85rem;
+    margin-bottom: 1.75rem;
+    border-bottom: 2px solid var(--dirt);
+  }
+
+  .grid {
+    display: grid;
+    gap: 1.75rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  }
+
+  .empty {
+    color: var(--ink-muted);
+  }
+</style>

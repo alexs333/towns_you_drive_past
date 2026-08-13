@@ -1,0 +1,117 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import Rule from '../components/Rule.astro';
+import { SITE, YOUTUBE, PILLARS } from '../site.config.mjs';
+import { url } from '../lib/util.mjs';
+---
+
+<BaseLayout title="About" description={SITE.description}>
+  <header class="about-hero section--inverse">
+    <div class="container container--prose">
+      <p class="eyebrow">About</p>
+      <h1>Slow down. Look closer.</h1>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container container--prose prose prose--lede">
+      <p>
+        Short documentaries about the small Australian towns most of us pass at a hundred
+        kilometres an hour.
+      </p>
+      <p>
+        Every one of them is there for a reason. A river crossing. A gold road. A stretch of
+        flats that turned out to grow good fruit. One was nearly the capital of Queensland.
+        Another keeps a First World War truck that still runs, in a shed behind the oldest brick
+        house in the district.
+      </p>
+      <p>
+        I take the turnoff, spend a day or two, and come back with a short film about what makes
+        the place tick — the history, the people, and the things you'd never see at speed.
+      </p>
+      <blockquote>Queensland to start with. Then wherever the road goes.</blockquote>
+
+      <Rule variant="dirt" seed={31} space="md" />
+
+      <h2>What's on every page</h2>
+      <ul>
+        <li>The film, with chapters you can jump to.</li>
+        <li>Why the town is where it is, and what it was for.</li>
+        <li>What's actually there now — and what's worth the stop.</li>
+        <li>Where the facts came from, so you can go further.</li>
+      </ul>
+
+      <h2>Suggest a town</h2>
+      <p>
+        If you know a town people only see from the highway, put it in the comments on any
+        video. That's where the next one comes from.
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--inverse">
+    <div class="container container--wide">
+      <ul class="pillar-row">
+        {
+          PILLARS.map((pillar) => (
+            <li>
+              <Icon name={pillar.icon as any} size="1.6rem" />
+              <span>{pillar.label}</span>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="about-actions">
+        <a class="btn btn--primary" href={YOUTUBE.subscribeUrl} rel="noopener">
+          <Icon name="youtube" size="1.1em" />
+          Subscribe on YouTube
+        </a>
+        <a class="btn btn--ghost" href={url('/towns/')}>Every town so far</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .about-hero {
+    background: var(--bush);
+    color: var(--sand);
+    padding-block: clamp(2.5rem, 7vw, 4.5rem);
+  }
+
+  .about-hero h1 {
+    margin-top: 0.6rem;
+    font-size: var(--step-4);
+  }
+
+  .pillar-row {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem clamp(1.5rem, 5vw, 3.5rem);
+  }
+
+  .pillar-row li {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    font-weight: 600;
+    font-size: var(--step--2);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .pillar-row :global(svg) {
+    color: var(--clay);
+  }
+
+  .about-actions {
+    margin-top: 2.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+  }
+</style>
